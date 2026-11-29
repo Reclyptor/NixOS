@@ -143,11 +143,11 @@
     "yt-dlp": {
       "flake": false,
       "locked": {
-        "lastModified": 1793776586,
-        "narHash": "sha256-a85Sd3nC0pRo6NKTWN1rMDya52NBLePGAs25DNA8P1c=",
+        "lastModified": 1795543628,
+        "narHash": "sha256-nQdQm48lsICquIz+L1wkmWFn8fPLhW08coJIozQvgxM=",
         "owner": "yt-dlp",
         "repo": "yt-dlp",
-        "rev": "412e7f0a4b0588fe884a02b344ac66a06538475b",
+        "rev": "da452a569fb3d04091468d920f9b9e68512e0373",
         "type": "github"
       },
       "original": {
