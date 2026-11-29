@@ -4,7 +4,7 @@ _: {
       (_final: prev: {
         codeburn = prev.buildNpmPackage rec {
           pname = "codeburn";
-          version = "0.9.25";
+          version = "0.9.28";
 
           # The published tarball, not the git checkout. `npm run build` does
           # three things a sandbox cannot: scripts/bundle-litellm.mjs downloads
@@ -15,7 +15,7 @@ _: {
           # builds and nothing reaches the network.
           src = prev.fetchurl {
             url = "https://registry.npmjs.org/codeburn/-/codeburn-${version}.tgz";
-            hash = "sha256-ir7kJAlI4OT9/f3QDufnzoLNN1xXhz1QCwEVku6tK0s=";
+            hash = "sha256-5LCkG3AzHB6Ftvu8THyw3HX7Q94XeQtRxzekLgNKbi4=";
           };
 
           sourceRoot = "package";
@@ -44,7 +44,7 @@ _: {
             cp ${./package-lock.json} package-lock.json
           '';
 
-          npmDepsHash = "sha256-t0x2xmKi0tmzlAz+mwcsIkQRbHBVEPfFxoGxnyCm6a0=";
+          npmDepsHash = "sha256-TTUvd4e0AkzCXaLgdQSQAsfxbpVleN9BDXYRORANmS0=";
 
           dontNpmBuild = true;
           npmFlags = [ "--ignore-scripts" ];
