@@ -4,7 +4,7 @@ _: {
       (final: prev: {
         dsh-tui = prev.buildNpmPackage rec {
           pname = "dsh-tui";
-          version = "0.12.0";
+          version = "0.20.2";
 
           # The published tarball, not the git checkout. Both carry the same
           # code — npm's SLSA provenance attestation ties this artifact to the
@@ -14,7 +14,7 @@ _: {
           # submodule here.
           src = prev.fetchurl {
             url = "https://registry.npmjs.org/@deepseek-harness-tui/dsh-tui/-/dsh-tui-${version}.tgz";
-            hash = "sha256-uyPFD6A+5hOlw/PPe9deA2Xj2fFA2fyrkUtqJ3AYoXg=";
+            hash = "sha256-8ompSAXU4jPGT/X6o749wvNlJYG/c/D5Bhguw6dEm6M=";
           };
 
           sourceRoot = "package";
@@ -79,7 +79,7 @@ _: {
             cp ${./package-lock.json} package-lock.json
           '';
 
-          npmDepsHash = "sha256-BBYD0Oq9yPaoi6vKBjeyE+2X7wimJ/H9wPawy+OWAEs=";
+          npmDepsHash = "sha256-y3nbOEGXpFod8/cjtSzzK8rNJNevrEZF0jR3JSs9DYA=";
 
           # lib/ is prebuilt in the tarball and nothing needs a native
           # toolchain. --legacy-peer-deps because dsh-working-activity still
