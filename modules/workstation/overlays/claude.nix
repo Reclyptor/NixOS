@@ -4,11 +4,11 @@ _: {
       (_final: prev: {
         claude-code = prev.stdenvNoCC.mkDerivation rec {
           pname = "claude-code";
-          version = "2.1.319";
+          version = "2.1.332";
 
           src = prev.fetchurl {
             url = "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-${version}.tgz";
-            hash = "sha256-m3tTlUuP+4hvr+7+nvHg6eXBXoqvL1TWW6ZNDMp5Xcc=";
+            hash = "sha256-HIny8eC+6TdCz/jekYH8B8cCzgZR8Ukrs7l0h9OoSvE=";
           };
 
           sourceRoot = "package";
