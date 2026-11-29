@@ -35,11 +35,11 @@ _: {
         {
           dsh = prev.buildNpmPackage rec {
             pname = "dsh";
-            version = "0.2.0-rc.2";
+            version = "0.2.2-rc.5";
 
             src = prev.fetchurl {
               url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${version}.tgz";
-              hash = "sha256-vSeEfERc1opWWsH5HAa7vMdjnvkwcfZ4u1nF66/ziFk=";
+              hash = "sha256-Z9paPEWPRs0njg7satDjpE6Z/RMIfG8RobNiJokApSw=";
             };
 
             sourceRoot = "package";
@@ -56,7 +56,7 @@ _: {
               cp ${./package-lock.json} package-lock.json
             '';
 
-            npmDepsHash = "sha256-sx/nXrhS9U3NhEOEmcEpzDm06lSh9MQBDb6vqD0AG6o=";
+            npmDepsHash = "sha256-jB966MGOjLCwzlXAYBAKd+PD5hCSgcEUPHuIUGN4JUA=";
 
             # lib/ is already built in the published tarball, and nothing in the
             # tree needs a native toolchain, so both hooks are dead weight.
