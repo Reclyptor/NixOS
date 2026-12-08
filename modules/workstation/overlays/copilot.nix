@@ -12,11 +12,11 @@ _: {
         # The platform tarball carries no dependencies, so that is the whole bump.
         github-copilot-cli = prev.stdenvNoCC.mkDerivation rec {
           pname = "github-copilot-cli";
-          version = "1.0.117";
+          version = "1.0.123";
 
           src = prev.fetchurl {
             url = "https://registry.npmjs.org/@github/copilot-linux-x64/-/copilot-linux-x64-${version}.tgz";
-            hash = "sha256-v05PK9y8JmrdgK4SdZUJ5zB8b33WCwGYeVekwkiEYT0=";
+            hash = "sha256-b8DGjBChWIxh/mygdf8uvHsXL9ZYl/dFYYBMh36xZ1Q=";
           };
 
           sourceRoot = "package";
