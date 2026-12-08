@@ -10,8 +10,37 @@ _: {
       secretsDir = "${config.home.homeDirectory}/.config/sops/secrets/bash";
       modelsFile = "${config.home.homeDirectory}/.prime/agent/models.json";
       settingsFile = "${config.home.homeDirectory}/.prime/agent/settings.json";
-      routes = config.vllm.routes;
-      renames = builtins.toJSON config.vllm.renames;
+
+      sharedRoutes = config.vllm.routes;
+
+      # The shared vLLM routes Prime Agent registers, each under its own
+      # provider id here. Qwen is reached over the LAN only; the DeepSeek
+      # deployment and Qwen's Cloudflare route stay dsh's alone.
+      primeIds = {
+        qwen-lan = "kubernetes";
+      };
+
+      # A route's shared id joins its former ids, so the renders move entries
+      # and saved picks off it like any other rename.
+      routes = lib.mapAttrs' (
+        id: r: lib.nameValuePair primeIds.${id} (r // { formerIds = r.formerIds ++ [ id ]; })
+      ) (lib.getAttrs (lib.attrNames primeIds) sharedRoutes);
+      renames = builtins.toJSON (
+        lib.listToAttrs (
+          lib.concatLists (lib.mapAttrsToList (id: r: map (old: lib.nameValuePair old id) r.formerIds) routes)
+        )
+      );
+
+      # Every other shared route, under its current and former ids, is scrubbed
+      # from models.json and settings.json, so neither a stale provider entry
+      # nor a saved pick of one outlives its removal here.
+      retiredIds = builtins.toJSON (
+        lib.concatLists (
+          lib.mapAttrsToList (id: r: [ id ] ++ r.formerIds) (
+            removeAttrs sharedRoutes (lib.attrNames primeIds)
+          )
+        )
+      );
       behindAccess = r: r.accessClientIdFile != null;
       # The files a route's render reads: its URL, plus the Access token for
       # a route behind Cloudflare.
@@ -68,8 +97,23 @@ _: {
       # only while null, so a scope chosen in-app wins. The daemon's
       # allowedModels gate stays unset: it fails closed and would hard-refuse
       # stale references rather than hide them from the picker.
+      #
+      # References to a retired provider are dropped outright: model lists lose
+      # the entry, a model slot is cleared, and a retired default provider is
+      # unset together with its model so the default below fills in again.
       defaultsProg = ''
         ${renames} as $ren |
+        ${retiredIds} as $gone |
+        def retired:
+          if type == "string" then (split("/") as $parts | ($parts | length) > 1 and ($parts[0] | IN($gone[])))
+          elif type == "object" then (.provider | IN($gone[]))
+          else false end;
+        (if (.defaultProvider | IN($gone[]))
+         then del(.defaultProvider, .defaultModel) else . end) |
+        reduce ("recentModels", "enabledModels", "allowedModels") as $k (.;
+          if (.[$k] | type) == "array" then .[$k] |= map(select(retired | not)) else . end) |
+        reduce ("auxiliaryModel", "imageModel", "providerBackupModel", "subagentDefaultModel") as $k (.;
+          if .[$k] != null and (.[$k] | retired) then .[$k] = null else . end) |
         def moved:
           if type == "string" then
             split("/") as $parts |
@@ -97,9 +141,7 @@ _: {
         (if .compaction.keepRecentTokens == null then .compaction.keepRecentTokens = 40000 else . end) |
         (if .enabledModels == null
          then .enabledModels = [
-           "deepseek-self-hosted/*",
-           "qwen-cloudflare/*",
-           "qwen-lan/*",
+           "kubernetes/*",
            "deepseek/deepseek-flash",
            "deepseek/deepseek-v4-pro",
            "anthropic/claude-opus-5-5",
@@ -195,8 +237,9 @@ _: {
 
       # Entries under a route's former ids are dropped first: a renamed route
       # would otherwise show up twice, once under a key nothing refreshes.
+      # Retired providers go the same way, since nothing refreshes them either.
       providersProg = ''
-        .providers |= del(.[(${renames} | keys)[]]) |
+        .providers |= del(.[((${renames} | keys) + ${retiredIds})[]]) |
         ${lib.concatStrings (lib.mapAttrsToList routeProg routes)}
         .providers.deepseek = ((.providers.deepseek // {}) + {
           baseUrl: "https://api.deepseek.com",
