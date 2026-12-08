@@ -11,13 +11,37 @@ _: {
         #   jq '."linux-stable"' sources.json > <this dir>/sources.json
         # The assert fires once nixpkgs ships this version or newer; drop the
         # pin then instead of letting it hold Discord back.
+        #
+        # 1.0.171 dropped the legacy module updater that read modules out of
+        # ~/.config/discord/<version>/modules, which is where nixpkgs stages
+        # them, so the client dies on "Cannot find module 'discord_desktop_core'".
+        # Modules now resolve only through build_info.json's localModulesRoot.
+        # This backports NixOS/nixpkgs@6199c76f81 (it points that root at the
+        # store copy and disables the updater); the second assert fires once
+        # the pinned nixpkgs carries it.
         discord =
           let
             source = prev.lib.importJSON ./sources.json;
+            unwrapped = (prev.discord.override { inherit source; }).passthru.unwrappedDiscord;
           in
           assert prev.lib.assertMsg (prev.lib.versionOlder prev.discord.version source.version)
             "discord: nixpkgs ships ${prev.discord.version}, at or past the ${source.version} pin; drop the override in discord.nix";
-          prev.discord.override { inherit source; };
+          assert prev.lib.assertMsg (!prev.lib.hasInfix "localModulesRoot" unwrapped.postInstall)
+            "discord: nixpkgs now sets localModulesRoot itself; drop the build_info.json backport in discord.nix";
+          prev.discord.override {
+            inherit source;
+            unwrappedDiscord = unwrapped.overrideAttrs (old: {
+              nativeBuildInputs = old.nativeBuildInputs ++ [ final.buildPackages.jq ];
+              postInstall = ''
+                for app in $out/opt/*/; do
+                  jq --arg root "''${app}modules" '. + { disableUpdater: true, localModulesRoot: $root }' \
+                    "$app/resources/build_info.json" > build_info.json
+                  install -m444 build_info.json "$app/resources/build_info.json"
+                done
+              ''
+              + old.postInstall;
+            });
+          };
 
         # "Share Stream Audio" records the shared window's own PulseAudio sink-input,
         # so Discord needs that window's PID. It only gets one from WebRTC's X11
