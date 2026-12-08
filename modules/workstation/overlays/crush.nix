@@ -4,11 +4,11 @@ _: {
       (_final: prev: {
         crush = prev.stdenv.mkDerivation rec {
           pname = "crush";
-          version = "0.104.0";
+          version = "0.105.0";
 
           src = prev.fetchurl {
             url = "https://github.com/charmbracelet/crush/releases/download/v${version}/crush_${version}_Linux_x86_64.tar.gz";
-            hash = "sha256-4YZZ6qUDGDyOm7MJMcST0DhN0ooLGMZE44MTUHvCpAU=";
+            hash = "sha256-bq16iPLpRyE86A5MvT/jm/q/MN4owSRNgawFvTjy4a0=";
           };
 
           sourceRoot = "crush_${version}_Linux_x86_64";
