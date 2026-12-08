@@ -4,11 +4,11 @@ _: {
       (_final: prev: {
         qwen-code = prev.stdenvNoCC.mkDerivation rec {
           pname = "qwen-code";
-          version = "0.29.0";
+          version = "0.29.7";
 
           src = prev.fetchurl {
             url = "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-${version}.tgz";
-            hash = "sha256-xMRTJn2VkpqOv2hNwWSOpve68QTtWs0xCFAxFaCpZj4=";
+            hash = "sha256-uIr4LIWNatwPYNp+V6Yh4w8Yoy+1kYWBLndJjm26KvE=";
           };
 
           sourceRoot = "package";
