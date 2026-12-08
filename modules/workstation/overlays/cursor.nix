@@ -10,14 +10,14 @@ _: {
             # Define new sources with updated version
             sources = {
               x86_64-linux = prev.fetchurl {
-                url = "https://downloads.cursor.com/production/0d3b96e46ce65af82ed74bc6f14883b33e1a0597/linux/x64/Cursor-3.32.10-x86_64.AppImage";
-                hash = "sha256-SY0wanivqgcUexiOhs4RqULQmIRxyRTyfMzpKNj7iIo=";
+                url = "https://downloads.cursor.com/production/da7d658efea8dca5259143d66fbb2bbf4d289fc2/linux/x64/Cursor-3.33.34-x86_64.AppImage";
+                hash = "sha256-5GYkosuQm1DZCf+0sNpyDsYYIEh1swrtd6AQtJofwT0=";
               };
             };
 
             source = sources.${hostPlatform.system};
             pname = "cursor";
-            version = "3.32.10";
+            version = "3.33.34";
 
             # Since 3.32 Cursor ships rg in its own @cursor/ripgrep-<platform>
             # package, and @vscode/ripgrep is only a resolver pointing at it, so
