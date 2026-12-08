@@ -10,7 +10,7 @@ _: {
       # Discord's "Share Stream Audio" resolves the shared window to its
       # _NET_WM_PID and then captures the PipeWire stream owned by that PID (the
       # same X11-capture path the `discordx` wrapper exists to force; see
-      # overlays/discord.nix). gamescope owns no audio stream, so the match finds
+      # overlays/discord/discord.nix). gamescope owns no audio stream, so the match finds
       # nothing and the stream goes out silent even though the game is plainly
       # audible locally — its audio belongs to the nested .exe, a PID the shared
       # window never advertises.

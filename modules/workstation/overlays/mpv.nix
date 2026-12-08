@@ -2,7 +2,7 @@ _: {
   flake.modules.nixos.workstation = _: {
     nixpkgs.overlays = [
       (final: _prev: {
-        # Discord captures through WebRTC's X11 capturer (see overlays/discord.nix),
+        # Discord captures through WebRTC's X11 capturer (see overlays/discord/discord.nix),
         # which only enumerates X11 windows, so a natively-Wayland mpv never shows up
         # in the share picker. Dropping WAYLAND_DISPLAY makes mpv fall back to
         # XWayland, where it gets a real window carrying a _NET_WM_PID.
