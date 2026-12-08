@@ -1,7 +1,24 @@
 _: {
   flake.modules.nixos.workstation = _: {
     nixpkgs.overlays = [
-      (final: _prev: {
+      (final: prev: {
+        # nixos-unstable trails Discord's stable channel, and an outdated client
+        # is the one Discord nags or refuses to start. sources.json is the
+        # linux-stable entry nixpkgs' own updater writes, so it is exactly the
+        # shape package.nix takes as `source`. To refresh:
+        #   cp <nixpkgs>/pkgs/by-name/di/discord/{update.py,sources.json} <tmp>
+        #   cd <tmp> && nix shell nixpkgs#python3 -c python3 -I update.py
+        #   jq '."linux-stable"' sources.json > <this dir>/sources.json
+        # The assert fires once nixpkgs ships this version or newer; drop the
+        # pin then instead of letting it hold Discord back.
+        discord =
+          let
+            source = prev.lib.importJSON ./sources.json;
+          in
+          assert prev.lib.assertMsg (prev.lib.versionOlder prev.discord.version source.version)
+            "discord: nixpkgs ships ${prev.discord.version}, at or past the ${source.version} pin; drop the override in discord.nix";
+          prev.discord.override { inherit source; };
+
         # "Share Stream Audio" records the shared window's own PulseAudio sink-input,
         # so Discord needs that window's PID. It only gets one from WebRTC's X11
         # capturer; under Wayland it captures through the ScreenCast portal, which
