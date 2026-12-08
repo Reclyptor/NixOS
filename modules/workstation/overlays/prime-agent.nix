@@ -45,11 +45,11 @@ _: {
           in
           prev.stdenv.mkDerivation rec {
             pname = "prime-agent";
-            version = "0.10.5";
+            version = "0.10.7";
 
             src = prev.fetchurl {
               url = "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v${version}/prime-agent-${version}-linux-x64.tar.gz";
-              hash = "sha256-ufZT9MMug6InDwtS7epqcse9vR97XD5kxV51FXCU87M=";
+              hash = "sha256-oUFB+CrryIyY8LyceKPe91jFydiFGs3dysrh6jN71gA=";
             };
 
             # The tarball has no top-level directory. Unpack it into one of its
