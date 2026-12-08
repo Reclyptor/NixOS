@@ -14,17 +14,31 @@ _: {
       sharedRoutes = config.vllm.routes;
 
       # The shared vLLM routes Prime Agent registers, each under its own
-      # provider id here. Qwen is reached over the LAN only; the DeepSeek
-      # deployment and Qwen's Cloudflare route stay dsh's alone.
-      primeIds = {
-        qwen-lan = "kubernetes";
+      # provider id and name here. Qwen is reached over the LAN only, which
+      # leaves nothing for "(LAN)" to tell apart; the DeepSeek deployment and
+      # Qwen's Cloudflare route stay dsh's alone.
+      primeRoutes = {
+        qwen-lan = {
+          id = "kubernetes";
+          displayName = "Qwen";
+        };
       };
 
       # A route's shared id joins its former ids, so the renders move entries
       # and saved picks off it like any other rename.
       routes = lib.mapAttrs' (
-        id: r: lib.nameValuePair primeIds.${id} (r // { formerIds = r.formerIds ++ [ id ]; })
-      ) (lib.getAttrs (lib.attrNames primeIds) sharedRoutes);
+        id: r:
+        let
+          prime = primeRoutes.${id};
+        in
+        lib.nameValuePair prime.id (
+          r
+          // {
+            inherit (prime) displayName;
+            formerIds = r.formerIds ++ [ id ];
+          }
+        )
+      ) (lib.getAttrs (lib.attrNames primeRoutes) sharedRoutes);
       renames = builtins.toJSON (
         lib.listToAttrs (
           lib.concatLists (lib.mapAttrsToList (id: r: map (old: lib.nameValuePair old id) r.formerIds) routes)
@@ -37,7 +51,7 @@ _: {
       retiredIds = builtins.toJSON (
         lib.concatLists (
           lib.mapAttrsToList (id: r: [ id ] ++ r.formerIds) (
-            removeAttrs sharedRoutes (lib.attrNames primeIds)
+            removeAttrs sharedRoutes (lib.attrNames primeRoutes)
           )
         )
       );
