@@ -7,11 +7,15 @@ _: {
       ...
     }:
     let
-      # Your WireGuard connection names. Each name here must match a key you add
-      # under `wireguard:` in secrets/secrets.yaml (see the block below), and it
-      # becomes the NetworkManager connection id + interface name (max 15 chars,
-      # no spaces). Edit this list to match the .conf files you actually have.
-      connections = [ "home" ];
+      # Your WireGuard connection names. Each name must match a key under
+      # `wireguard:` in secrets/secrets.yaml holding that tunnel's full .conf,
+      # and it becomes the NetworkManager connection id + interface name (max
+      # 15 chars, no spaces). Dropping a name here does not delete its
+      # NetworkManager connection; run `nmcli connection delete <name>`.
+      connections = [
+        "primary"
+        "secondary"
+      ];
 
       secretName = name: "wireguard/${name}";
     in
