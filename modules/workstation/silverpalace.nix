@@ -11,18 +11,19 @@ _: {
   # stays tolerated is a server-side policy this module cannot influence. See
   # SPEC/silverpalace.md for the evidence and the risk the user accepted.
   #
-  # Keep the in-game Reflections quality one step below its maximum. At the top
-  # tier (sg.ReflectionQuality=4, Lumen) the first 3D frames hang the GPU on
-  # this RTX 5080 (driver 595.112.07, GE-Proton11-12). Proton Experimental
-  # 11.0-20261203b behaves the same. The kernel logs `NVRM: Xid 109 ... CTX
-  # SWITCH TIMEOUT name=SilverPalaceCli`, the screen freezes black on its last
-  # frame while audio plays on, and about two minutes later Unreal gives up with
-  # "GameThread timed out waiting for RenderThread". Tier 3 renders cleanly
+  # Keep the in-game Reflections quality at 3 or lower. At 4 or 5
+  # (sg.ReflectionQuality, Lumen; 5 is Cinematic) the GPU hangs on this RTX 5080
+  # (driver 595.112.07, GE-Proton11-12): on the first 3D frames at 4, and in a
+  # later cutscene at 5. Proton Experimental 11.0-20261203b behaves the same.
+  # The kernel logs `NVRM: Xid 109 ... CTX SWITCH TIMEOUT name=SilverPalaceCli`,
+  # the screen freezes black on its last frame while audio plays on, and about
+  # two minutes later Unreal gives up with "GameThread timed out waiting for
+  # RenderThread" or a GPU crash dump. Tier 3 renders cleanly
   # with every other group at maximum; this was bisected on launch day,
   # 2026-12-14. The setting is the game's own (GameUserSettings.ini under
   # Saved/Config/WindowsClient) and the game rewrites it, so it is not managed
-  # here. Choosing the top preset in the game's menu silently brings the hang
-  # back.
+  # here. Choosing a high preset (the "Quality" preset included) in the game's
+  # menu silently raises Reflections again and brings the hang back.
   #
   # Two log lines look like suspects and are not: vkd3d-proton refusing two
   # WaveSize(64) compute pipelines (NVIDIA is wave32-only and refuses them on
