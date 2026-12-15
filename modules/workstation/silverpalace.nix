@@ -11,21 +11,31 @@ _: {
   # stays tolerated is a server-side policy this module cannot influence. See
   # SPEC/silverpalace.md for the evidence and the risk the user accepted.
   #
-  # Keep the in-game Reflections and Global Illumination qualities at 3 or
-  # lower; both are Lumen. Above that the GPU hangs on this RTX 5080 (driver
-  # 595.112.07, GE-Proton11-12; Proton Experimental 11.0-20261203b behaves the
-  # same): Reflections 4 on the first 3D frames, Reflections 5 (Cinematic) and
-  # GI 4 in a later cutscene. The kernel logs `NVRM: Xid 109 ... CTX SWITCH
-  # TIMEOUT name=SilverPalaceCli`, the screen freezes black on its last frame
-  # while audio plays on, and Unreal then gives up with "GameThread timed out
-  # waiting for RenderThread" or a GPU crash dump. With both at 3 and every
-  # other group at maximum the game plays cleanly (verified 2026-12-14).
+  # GPU hangs on this RTX 5080 (driver 595.112.07, open modules) show up as
+  # `NVRM: Xid 109 ... CTX SWITCH TIMEOUT name=SilverPalaceCli` in the kernel
+  # log: the screen freezes on its last frame while audio plays on, and Unreal
+  # then gives up with "GameThread timed out waiting for RenderThread" or a
+  # GPU crash dump. Under GE-Proton11-12 (vkd3d-proton snapshot 8293130eb)
+  # they had two triggers:
   #
-  # Change them in the game's own menu. Editing sg.* in GameUserSettings.ini
-  # does nothing: the game applies its preset from Saved/LocalCache/
+  #   * Lumen at its top tiers: Reflections 4 on the first 3D frames,
+  #     Reflections 5 and Global Illumination 4 in a later cutscene. Capping
+  #     both at 3 avoided it.
+  #   * Large scenes streaming in ("All Becomes Clear", the big building),
+  #     at any settings: Lumen off, DLSS or TSR, Nanite without mesh shaders
+  #     or persistent culling, and virtual shadow maps off all still hung.
+  #
+  # vkd3d-proton v3.2 in GE-Proton11-19 fixed the second (2026-12-15); see
+  # protonPackage below. Whether it also lifts the Lumen cap is untested, so
+  # keep Reflections and GI at 3 or lower until it is tried. Change them in
+  # the game's own menu: editing sg.* in GameUserSettings.ini does nothing,
+  # because the game applies its preset from Saved/LocalCache/
   # GraphicsQuality.json and rewrites the .ini itself, which is also why none
-  # of this is managed here. Picking any high preset, "Quality" included,
-  # raises both again and brings the hang back.
+  # of this is managed here. Any high preset, "Quality" included, raises both.
+  #
+  # VKD3D_CONFIG=descriptor_heap is not the fix: on 11-12 it crashed with an
+  # access violation at world entry, and GE-Proton11-19 deliberately leaves it
+  # off on NVIDIA.
   #
   # Two log lines look like suspects and are not: vkd3d-proton refusing two
   # WaveSize(64) compute pipelines (NVIDIA is wave32-only and refuses them on
@@ -45,9 +55,12 @@ _: {
       # that does not belong in /home's snapshots.
       root = "/data/nvme/silverpalace";
 
-      # Verified working with GE-Proton11-12 on 2026-12-11. Pinned by flake.lock
-      # for the same reason as in battlenet.nix: a Proton that moves on its own
-      # turns a regression into a mystery instead of a diff.
+      # GE-Proton11-19 via overlays/proton-ge-bin.nix, which exists for this
+      # game: 11-12's vkd3d-proton hangs the GPU where large scenes stream in
+      # (see the top of this file). Verified 2026-12-15. Pinned by flake.lock
+      # and that overlay for the same reason as in battlenet.nix: a Proton
+      # that moves on its own turns a regression into a mystery instead of a
+      # diff.
       protonPackage = pkgs.proton-ge-bin;
 
       # Launcher.exe is a 474 KB bootstrapper that updates and then starts the
@@ -103,8 +116,8 @@ _: {
           #   SteamOS=1                 Steam Deck spoof some ACE games accept;
           #                             a terms-of-service risk the user takes
           #                             on deliberately, only if blocked
-          #   newer GE-Proton / DW-Proton   first remedies if an ACE update
-          #                             starts closing the game
+          #   DW-Proton                 first remedy if an ACE update starts
+          #                             closing the game
 
           cd "${installDir}"
           exec ${gamemoderun} ${pkgs.umu-launcher}/bin/umu-run "${launcher}" "$@"
