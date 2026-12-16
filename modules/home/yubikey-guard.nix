@@ -34,7 +34,7 @@ _: {
             "ssh-add"
           ];
           subject = "ssh";
-          instead = "Reach nodes with kubectl exec or a privileged debug pod. Git to GitHub already runs over HTTPS with the token in this session.";
+          instead = "Reach nodes with kubectl exec or a privileged debug pod. For the hosts allowlisted in agent-ssh.nix (agent-ssh --list), use agent-ssh <host> [command], which cannot touch the YubiKey. Git to GitHub already runs over HTTPS with the token in this session.";
         };
         card = {
           names = [
