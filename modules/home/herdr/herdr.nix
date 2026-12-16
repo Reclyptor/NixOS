@@ -255,7 +255,10 @@ _: {
         Unit = {
           Description = "herdr — the runtime the coding agents live on";
           Documentation = "https://herdr.dev/docs/";
-          After = [ "default.target" "gpg-agent-ssh.socket" ];
+          After = [
+            "default.target"
+            "gpg-agent-ssh.socket"
+          ];
           Wants = [ "gpg-agent-ssh.socket" ];
 
           # A rebuild must not restart the server either. The default

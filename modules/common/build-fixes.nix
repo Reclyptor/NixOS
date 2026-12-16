@@ -10,13 +10,13 @@ let
   # already shipped for containers) through the system loader with the driver
   # lib dir on its search path.
   nvidiaBinFix = final: prev: {
-    linuxPackages = prev.linuxPackages.extend (lfinal: lprev: {
-      nvidiaPackages = builtins.mapAttrs (name: pkg:
-        if final.lib.isDerivation pkg then
-          pkg.overrideAttrs (old: {
-            postInstall =
-              (if old.postInstall or null == null then "" else old.postInstall)
-              + ''
+    linuxPackages = prev.linuxPackages.extend (
+      _lfinal: lprev: {
+        nvidiaPackages = builtins.mapAttrs (
+          _name: pkg:
+          if final.lib.isDerivation pkg then
+            pkg.overrideAttrs (old: {
+              postInstall = (if old.postInstall or null == null then "" else old.postInstall) + ''
                 for i in nvidia-cuda-mps-control nvidia-cuda-mps-server nvidia-smi nvidia-debugdump nvidia-powerd; do
                   if [ -e "$bin/origBin/$i" ] && [ -e "$bin/bin/$i" ]; then
                     printf '#!/bin/sh\nexec %s --library-path %s %s "$@"\n' \
@@ -26,9 +26,12 @@ let
                   fi
                 done
               '';
-          })
-        else pkg) lprev.nvidiaPackages;
-    });
+            })
+          else
+            pkg
+        ) lprev.nvidiaPackages;
+      }
+    );
   };
   # Only overrides of leaf packages belong here. One that touches python3 or a
   # widely used library changes the hash of everything above it, so Chromium,
