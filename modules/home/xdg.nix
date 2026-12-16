@@ -235,6 +235,9 @@ _: {
           # case; pdfcraft stays reachable through Open With for editing and
           # annotation.
           "application/pdf" = sioyek;
+
+          # Folders open in yazi (yazi-kitty.desktop from yazi/yazi.nix).
+          "inode/directory" = "yazi-kitty.desktop";
         };
 
       # imv also registered itself as a non-default handler for these; keep that so

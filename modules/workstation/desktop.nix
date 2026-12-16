@@ -7,7 +7,6 @@ _: {
       glib # for gsettings
       libnotify
       mako
-      kdePackages.dolphin
       qt6.qtbase
       wl-clipboard
       xdg-desktop-portal-gtk

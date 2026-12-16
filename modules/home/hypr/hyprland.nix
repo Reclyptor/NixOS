@@ -193,7 +193,7 @@ _: {
 
         extraLuaFiles."20-binds".content = ''
           local terminal    = "kitty"
-          local fileManager = "kitty yazi"
+          local fileManager = "yazi-window"
           local browser     = "zen-beta"
           local menu        = "pkill fuzzel || fuzzel"
           local mainMod     = "SUPER"
