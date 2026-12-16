@@ -2,6 +2,10 @@ _: {
   flake.modules.nixos.workstation = { pkgs, ... }: {
     programs.dconf.enable = true;
 
+    # udisksctl mounts removable drives without root; yazi's mount plugin
+    # (home/yazi/yazi.nix) drives it.
+    services.udisks2.enable = true;
+
     environment.systemPackages = with pkgs; [
       cliphist
       glib # for gsettings

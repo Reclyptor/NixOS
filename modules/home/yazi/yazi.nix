@@ -39,8 +39,8 @@ _: {
         enableZshIntegration = false;
 
         # Image, GIF, video, PDF, archive and JSON previews are built into
-        # yazi since 25.2.7 (preset plugins), so no plugin is installed here —
-        # the preset previewers shell out to the tools below.
+        # yazi since 25.2.7 (preset plugins); ouch below only replaces the
+        # archive previewer with one that reads every format ouch does.
 
         # Companion tools from the official docs dependency list, added to
         # yazi's wrapper PATH. Already on the machine elsewhere: fd, rg
@@ -52,8 +52,90 @@ _: {
           file # mime type detection (required by yazi)
           fzf # quick file submatching
           jq # JSON preview
+          ouch # archive preview and compression (ouch plugin)
+          ripdrag # drag files out to other apps (drag plugin)
+          udisks # udisksctl (mount plugin)
           unar # RAR archive listing
+          util-linux # lsblk and eject (mount plugin)
           zoxide # smarter cd / z jump
+        ];
+
+        plugins = with pkgs.yaziPlugins; {
+          inherit
+            chmod
+            drag
+            mount
+            ouch
+            smart-enter
+            ;
+          full-border = {
+            package = full-border;
+            setup = true;
+          };
+          git = {
+            package = git;
+            setup = true;
+          };
+        };
+
+        settings = {
+          mgr.linemode = "size";
+
+          plugin = {
+            prepend_fetchers = [
+              {
+                url = "*";
+                run = "git";
+                group = "git";
+              }
+              {
+                url = "*/";
+                run = "git";
+                group = "git";
+              }
+            ];
+            prepend_previewers = [
+              {
+                mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}";
+                run = "ouch";
+              }
+            ];
+          };
+        };
+
+        # Each key was checked against yazi 26.9.1's default mgr keymap:
+        # C, M and c-m are unbound there. l replaces plain `enter` so one key
+        # both enters a directory and opens a file. The drag plugin's
+        # suggested <C-d> is yazi's half-page-down, so it moves to <C-o>.
+        keymap.mgr.prepend_keymap = [
+          {
+            on = "l";
+            run = "plugin smart-enter";
+            desc = "Enter the child directory, or open the file";
+          }
+          {
+            on = [
+              "c"
+              "m"
+            ];
+            run = "plugin chmod";
+            desc = "Chmod on selected files";
+          }
+          {
+            on = "M";
+            run = "plugin mount";
+            desc = "Mount, unmount or eject drives";
+          }
+          {
+            on = "C";
+            run = "plugin ouch";
+            desc = "Compress selected files with ouch";
+          }
+          {
+            on = "<C-o>";
+            run = "plugin drag";
+            desc = "Drag selected files out to another app";
+          }
         ];
       };
 
